@@ -23,8 +23,25 @@ from pathlib import Path
 # - 18 words, 93 characters, one line - inside the 20-word and 140-char caps.
 LINE = "You left for 'a few days.' It's day seven. The fern next door is already writing my obituary."
 
+# Competition gates for a one-line entry: one line, at most 20 words,
+# at most 140 characters. Fail loudly instead of shipping a line the
+# judge would reject for breaking a gate.
+MAX_WORDS = 20
+MAX_CHARS = 140
+
+
+def validate(line: str) -> None:
+    if "\n" in line.strip():
+        raise ValueError("entry must be a single line")
+    words = line.split()
+    if len(words) > MAX_WORDS:
+        raise ValueError(f"entry has {len(words)} words, over the {MAX_WORDS}-word cap")
+    if len(line) > MAX_CHARS:
+        raise ValueError(f"entry has {len(line)} characters, over the {MAX_CHARS}-char cap")
+
 
 def main() -> None:
+    validate(LINE)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
