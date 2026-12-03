@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""The Houseplant's Complaint, One Line - make.fun entry.
+"""The Houseplant's Complaint, One Line - make.fun entry (v2 resubmit).
 
 A program that writes the single text message a thirsty houseplant sends
 its owner after a week without water, to /output/entry.txt
-(or $MAKEFUN_OUTPUT_DIR/entry.txt when that variable is set).
+(or $MAKEFUN_OUTPUT_DIR/entry.txt when that variable is set). After writing,
+it reads the file back and fails loudly if the bytes on disk differ from
+the validated line, so a truncated or mangled write never reaches the judge.
 
 Python 3 standard library only - no third-party dependencies, no network,
 no files read from outside this repository.
@@ -13,15 +15,16 @@ import os
 from pathlib import Path
 
 # The entry line. Why this line, in my own judgement:
-# - It opens by quoting the owner's own excuse back at them ("a few days"),
-#   which turns the neglect into a deadpan accusation instead of a cute plea.
-# - The twist is fresh and dark: not the plant itself complaining, but the
-#   fern next door already writing its obituary - a neighbour's-eye view of
-#   the neglect, with the strongest word ("obituary") landing last.
-# - It stays inside the scene: one text message, the plant's own voice,
-#   leaves/soil/thirst implied by the situation, no stage directions.
-# - 18 words, 93 characters, one line - inside the 20-word and 140-char caps.
-LINE = "You left for 'a few days.' It's day seven. The fern next door is already writing my obituary."
+# - It accuses with one concrete, damning fact instead of a general plea:
+#   the owner did go to buy a watering can - and the can is still in the car.
+# - Three short beats, each one landing harder than the last; the strongest
+#   detail ("The can is still in the car") comes last, where it stings most.
+# - It reads like a real text message: direct address ("You"), short
+#   sentences, no poetic dressing, no stage directions - just the complaint.
+# - Genuinely different from the v1 line (no quoted excuse, no death
+#   imagery): the joke is the owner's good intentions, abandoned in the car.
+# - 19 words, 83 characters, one line - inside the 20-word and 140-char caps.
+LINE = "You went to buy a watering can. That was six days ago. The can is still in the car."
 
 # Competition gates for a one-line entry: one line, at most 20 words,
 # at most 140 characters. Fail loudly instead of shipping a line the
@@ -44,7 +47,14 @@ def main() -> None:
     validate(LINE)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    out_path = out_dir / "entry.txt"
+    out_path.write_text(LINE + "\n", encoding="utf-8")
+    # Round-trip check: read back what was written and fail loudly if the
+    # bytes on disk are not exactly the validated line plus its newline,
+    # so a truncated or mangled write can never reach the judge.
+    written = out_path.read_text(encoding="utf-8")
+    if written != LINE + "\n":
+        raise ValueError("round-trip check failed: entry.txt does not match the validated line")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
 
 A thirsty houseplant texts its owner after a week without water — one line, at most 20 words.
 
-> You left for 'a few days.' It's day seven. The fern next door is already writing my obituary.
+> You went to buy a watering can. That was six days ago. The can is still in the car.
 
 ## Run it
 
